@@ -12,13 +12,11 @@ interface StatCardProps {
 export function StatCard({ label, value, hint, loading }: StatCardProps) {
   return (
     <div
-      className="transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       style={{
         backgroundColor: theme.colors.background.secondary,
         border: `1px solid ${theme.colors.border.subtle}`,
         borderRadius: theme.radii.outer,
         padding: theme.spacing.md,
-        boxShadow: theme.elevation.ambient,
       }}
     >
       <p

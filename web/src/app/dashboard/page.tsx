@@ -126,7 +126,6 @@ export default function DashboardPage() {
         <Topbar
           title={SECTION_TITLES[activeSection]}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onOpenSearch={() => setActiveSection('songs')}
           onNavigate={setActiveSection}
           onLogout={handleLogout}
           unreadCount={0}

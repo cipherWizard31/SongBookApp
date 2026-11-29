@@ -1,14 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Menu, Search, Bell, LogOut, Settings, ChevronDown } from 'lucide-react';
+import { Menu, Bell, LogOut, Settings, ChevronDown } from 'lucide-react';
 import { theme } from '@/lib/theme';
 import { NavSectionId } from './Sidebar';
 
 interface TopbarProps {
   title: string;
   onOpenMobileMenu: () => void;
-  onOpenSearch: () => void;
   onNavigate: (section: NavSectionId) => void;
   onLogout: () => void;
   unreadCount?: number;
@@ -17,7 +16,6 @@ interface TopbarProps {
 export function Topbar({
   title,
   onOpenMobileMenu,
-  onOpenSearch,
   onNavigate,
   onLogout,
   unreadCount = 0,
@@ -69,22 +67,8 @@ export function Topbar({
         </div>
       </div>
 
-      {/* Right: Search, Notifications, Profile */}
+      {/* Right: Notifications, Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          className="flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors"
-          style={{
-            backgroundColor: theme.colors.background.subtle,
-            color: theme.colors.text.secondary,
-            border: `1px solid ${theme.colors.border.subtle}`,
-          }}
-        >
-          <Search className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Search...</span>
-        </button>
-
         <button
           type="button"
           onClick={() => onNavigate('notifications')}

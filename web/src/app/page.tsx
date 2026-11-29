@@ -124,22 +124,6 @@ export default async function HomePage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium"
-                style={{
-                  backgroundColor: theme.colors.background.secondary,
-                  border: `1px solid ${theme.colors.border.subtle}`,
-                  color: theme.colors.text.secondary,
-                }}
-              >
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>
-                  {latestRelease
-                    ? `Android v${latestRelease.version} available`
-                    : 'Built for Android'}
-                </span>
-              </div>
-
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08]">
                 Your Worship Songs. Organized.
               </h1>
@@ -148,40 +132,72 @@ export default async function HomePage() {
                 className="text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed"
                 style={{ color: theme.colors.text.secondary }}
               >
-                Discover, organize, and access Ethiopian Protestant mezmur in
-                one beautifully designed application.
+                Selah Kignit brings Ethiopian Protestant mezmur, Kignit
+                classification, and real-time chord transposition together in a
+                fast, offline-ready Android experience.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
-                <a
-                  href="#download"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg text-sm font-semibold transition-transform duration-150 hover:-translate-y-0.5"
-                  style={{
-                    backgroundColor: theme.colors.accent.primary,
-                    color: theme.colors.accent.foreground,
-                  }}
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Download for Android</span>
-                </a>
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                {hasValidDownload ? (
+                  <a
+                    href={latestRelease!.storeUrl ?? undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold transition-colors w-full sm:w-auto"
+                    style={{
+                      backgroundColor: theme.colors.accent.primary,
+                      color: theme.colors.accent.foreground,
+                      borderRadius: theme.radii.inner,
+                    }}
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>Download APK (v{latestRelease!.version})</span>
+                  </a>
+                ) : (
+                  <a
+                    href="#download"
+                    className="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold transition-colors w-full sm:w-auto"
+                    style={{
+                      backgroundColor: theme.colors.accent.primary,
+                      color: theme.colors.accent.foreground,
+                      borderRadius: theme.radii.inner,
+                    }}
+                  >
+                    <Smartphone className="h-4 w-4" />
+                    <span>Get the Android App</span>
+                  </a>
+                )}
 
                 <a
                   href="#features"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg text-sm font-medium transition-colors"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 text-sm font-medium transition-colors w-full sm:w-auto"
                   style={{
                     backgroundColor: theme.colors.background.secondary,
                     color: theme.colors.text.primary,
                     border: `1px solid ${theme.colors.border.subtle}`,
+                    borderRadius: theme.radii.inner,
                   }}
                 >
                   <span>Explore Features</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
+
+              {latestRelease && (
+                <p
+                  className="text-xs font-medium tabular-nums"
+                  style={{ color: theme.colors.text.muted }}
+                >
+                  Latest release v{latestRelease.version} · Android
+                  {latestRelease.minSupportedVersion
+                    ? ` · Min v${latestRelease.minSupportedVersion}`
+                    : ''}
+                </p>
+              )}
             </div>
 
-            <div className="lg:col-span-5">
-              <PhoneMockup variant="dashboard" priority />
+            <div className="lg:col-span-5 flex justify-center">
+              <PhoneMockup />
             </div>
           </div>
         </section>
@@ -189,59 +205,53 @@ export default async function HomePage() {
         {/* ── FEATURES SECTION ── */}
         <section
           id="features"
-          className="py-20"
-          style={{
-            borderTop: `1px solid ${theme.colors.border.subtle}`,
-          }}
+          className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-24"
+          style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-            <div className="max-w-2xl space-y-3">
-              <p
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                Features
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-4 space-y-4">
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-                Designed for worship teams and musicians.
+                Built for worship teams and musicians
               </h2>
               <p
                 className="text-sm sm:text-base leading-relaxed"
                 style={{ color: theme.colors.text.secondary }}
               >
-                Every tool you need to prepare setlists, transpose chords, and
-                keep your mezmur library synchronized.
+                Every feature is designed to keep rehearsals focused and
+                services uninterrupted, even without an internet connection.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {FEATURES.map((f) => {
-                const Icon = f.icon;
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+              {FEATURES.map((feature) => {
+                const Icon = feature.icon;
                 return (
                   <div
-                    key={f.title}
-                    className="rounded-xl p-6 space-y-3"
-                    style={{
-                      backgroundColor: theme.colors.background.secondary,
-                      border: `1px solid ${theme.colors.border.subtle}`,
-                    }}
+                    key={feature.title}
+                    className="flex items-start gap-4 pt-4"
+                    style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
                   >
                     <div
-                      className="h-9 w-9 rounded-lg flex items-center justify-center"
-                      style={{ backgroundColor: theme.colors.background.subtle }}
+                      className="h-10 w-10 shrink-0 flex items-center justify-center"
+                      style={{
+                        backgroundColor: theme.colors.background.subtle,
+                        borderRadius: theme.radii.inner,
+                        color: theme.colors.accent.primary,
+                      }}
                     >
-                      <Icon
-                        className="h-4 w-4"
-                        style={{ color: theme.colors.accent.primary }}
-                      />
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-semibold">{f.title}</h3>
-                    <p
-                      className="text-sm leading-relaxed"
-                      style={{ color: theme.colors.text.secondary }}
-                    >
-                      {f.description}
-                    </p>
+                    <div className="space-y-1.5">
+                      <h3 className="text-base font-semibold">
+                        {feature.title}
+                      </h3>
+                      <p
+                        className="text-sm leading-relaxed"
+                        style={{ color: theme.colors.text.secondary }}
+                      >
+                        {feature.description}
+                      </p>
+                    </div>
                   </div>
                 );
               })}
@@ -249,479 +259,233 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ── APP SHOWCASE SECTION ── */}
-        <section
-          className="py-20"
-          style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-            <div className="max-w-2xl space-y-3">
-              <p
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                Interface
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-                Clean, distraction-free on stage.
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                {
-                  variant: 'dashboard' as const,
-                  title: 'Worship Dashboard',
-                  desc: 'Jump straight into your active setlist or recently played songs.',
-                },
-                {
-                  variant: 'songs' as const,
-                  title: 'Song Library & Kignit',
-                  desc: 'Filter instantly by Kignit scale, rhythm style, or lyrics.',
-                },
-                {
-                  variant: 'setlists' as const,
-                  title: 'Setlists & Service Flow',
-                  desc: 'Organize, sort, and import setlists for your worship services.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="space-y-4 text-center">
-                  <PhoneMockup variant={item.variant} />
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-semibold">{item.title}</h3>
-                    <p
-                      className="text-xs max-w-xs mx-auto"
-                      style={{ color: theme.colors.text.secondary }}
-                    >
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── DOWNLOAD CENTER ── */}
+        {/* ── DOWNLOAD SECTION ── */}
         <section
           id="download"
-          className="py-20"
+          className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-20"
           style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
         >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <div
-              className="rounded-2xl p-6 sm:p-10 space-y-8"
-              style={{
-                backgroundColor: theme.colors.background.secondary,
-                border: `1px solid ${theme.colors.border.subtle}`,
-              }}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-semibold">Selah Kignit</span>
-                    {latestRelease && (
-                      <span
-                        className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
-                        style={{
-                          backgroundColor: theme.colors.background.subtle,
-                          color: theme.colors.accent.primary,
-                        }}
-                      >
-                        Latest Version
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    className="text-sm"
-                    style={{ color: theme.colors.text.secondary }}
-                  >
-                    Official Android APK release
-                  </p>
-                </div>
-
-                {hasValidDownload && latestRelease?.storeUrl ? (
-                  <a
-                    href={latestRelease.storeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-lg text-sm font-semibold transition-transform duration-150 hover:-translate-y-0.5"
-                    style={{
-                      backgroundColor: theme.colors.accent.primary,
-                      color: theme.colors.accent.foreground,
-                    }}
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download for Android (v{latestRelease.version})</span>
-                  </a>
-                ) : (
-                  <div
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium"
+          <div
+            className="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+            style={{
+              backgroundColor: theme.colors.background.secondary,
+              border: `1px solid ${theme.colors.border.subtle}`,
+              borderRadius: theme.radii.outer,
+            }}
+          >
+            <div className="lg:col-span-8 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                  Download Selah Kignit
+                </h2>
+                {latestRelease && (
+                  <span
+                    className="px-2.5 py-1 text-xs font-semibold tabular-nums"
                     style={{
                       backgroundColor: theme.colors.background.subtle,
-                      color: theme.colors.text.secondary,
+                      color: theme.colors.text.primary,
+                      borderRadius: theme.radii.inner,
                     }}
                   >
-                    Download is not currently available. Check back soon.
-                  </div>
+                    v{latestRelease.version}
+                  </span>
                 )}
               </div>
+              <p
+                className="text-sm sm:text-base max-w-2xl leading-relaxed"
+                style={{ color: theme.colors.text.secondary }}
+              >
+                {latestRelease?.releaseNotes ||
+                  'Install the latest Android release directly on your device for full offline songbook and chord transposition support.'}
+              </p>
+            </div>
 
-              {latestRelease && (
-                <div
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6"
+            <div className="lg:col-span-4 flex lg:justify-end">
+              {hasValidDownload ? (
+                <a
+                  href={latestRelease!.storeUrl ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-3 text-sm font-semibold transition-colors w-full lg:w-auto"
                   style={{
-                    borderTop: `1px solid ${theme.colors.border.subtle}`,
+                    backgroundColor: theme.colors.accent.primary,
+                    color: theme.colors.accent.foreground,
+                    borderRadius: theme.radii.inner,
                   }}
                 >
-                  <div>
-                    <p
-                      className="text-xs"
-                      style={{ color: theme.colors.text.muted }}
-                    >
-                      Version
-                    </p>
-                    <p className="text-sm font-semibold tabular-nums mt-0.5">
-                      v{latestRelease.version}
-                    </p>
-                  </div>
-                  <div>
-                    <p
-                      className="text-xs"
-                      style={{ color: theme.colors.text.muted }}
-                    >
-                      Release Date
-                    </p>
-                    <p className="text-sm font-semibold tabular-nums mt-0.5">
-                      {new Date(latestRelease.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div>
-                    <p
-                      className="text-xs"
-                      style={{ color: theme.colors.text.muted }}
-                    >
-                      Platform
-                    </p>
-                    <p className="text-sm font-semibold mt-0.5">Android</p>
-                  </div>
-                </div>
-              )}
-
-              {latestRelease?.releaseNotes && (
-                <div
-                  className="rounded-xl p-4 space-y-1.5"
-                  style={{ backgroundColor: theme.colors.background.subtle }}
+                  <Download className="h-4 w-4" />
+                  <span>Download APK</span>
+                </a>
+              ) : (
+                <span
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 text-sm font-medium"
+                  style={{
+                    backgroundColor: theme.colors.background.subtle,
+                    color: theme.colors.text.secondary,
+                    borderRadius: theme.radii.inner,
+                  }}
                 >
-                  <p className="text-xs font-semibold">Release Notes</p>
-                  <p
-                    className="text-sm whitespace-pre-line leading-relaxed"
-                    style={{ color: theme.colors.text.secondary }}
-                  >
-                    {latestRelease.releaseNotes}
-                  </p>
-                </div>
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Release Link Coming Soon</span>
+                </span>
               )}
-
-              <div
-                className="flex items-start gap-3 text-xs leading-relaxed"
-                style={{ color: theme.colors.text.muted }}
-              >
-                <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
-                <p>
-                  Installation note: After downloading the APK, open it from
-                  your browser or file manager. Android may ask you to allow
-                  installing apps from that source.
-                </p>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* ── WHAT'S NEW — RELEASE HISTORY ── */}
-        <section
-          id="whats-new"
-          className="py-20"
-          style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
-        >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-8">
-            <div className="space-y-2">
-              <p
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                What&apos;s New
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-                Release History
-              </h2>
-            </div>
-
-            {updates.length === 0 ? (
-              <div
-                className="rounded-xl p-8 text-center text-sm"
-                style={{
-                  backgroundColor: theme.colors.background.secondary,
-                  border: `1px solid ${theme.colors.border.subtle}`,
-                  color: theme.colors.text.muted,
-                }}
-              >
-                No public releases have been published yet.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {updates.map((rel, idx) => (
-                  <div
-                    key={rel.id}
-                    className="rounded-xl p-6 space-y-3"
-                    style={{
-                      backgroundColor: theme.colors.background.secondary,
-                      border: `1px solid ${theme.colors.border.subtle}`,
-                    }}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-base font-semibold tabular-nums">
-                          Version {rel.version}
-                        </span>
-                        {idx === 0 && (
-                          <span
-                            className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                            style={{
-                              backgroundColor: theme.colors.background.subtle,
-                              color: theme.colors.accent.primary,
-                            }}
-                          >
-                            Latest Release
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        className="text-xs tabular-nums"
-                        style={{ color: theme.colors.text.muted }}
-                      >
-                        {new Date(rel.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-
-                    <p
-                      className="text-sm whitespace-pre-line leading-relaxed"
-                      style={{ color: theme.colors.text.secondary }}
-                    >
-                      {rel.releaseNotes}
-                    </p>
-
-                    {rel.storeUrl && rel.storeUrl.startsWith('http') && (
-                      <div className="pt-1">
-                        <a
-                          href={rel.storeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold"
-                          style={{ color: theme.colors.accent.primary }}
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          <span>Download APK v{rel.version}</span>
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {previousReleases.length === 0 && updates.length > 0 && null}
-          </div>
-        </section>
-
-        {/* ── ANNOUNCEMENTS & NEWS ── */}
-        {announcements.length > 0 && (
+        {/* ── WHAT'S NEW SECTION ── */}
+        {updates.length > 0 && (
           <section
-            className="py-16"
+            id="whats-new"
+            className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-20"
             style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
           >
-            <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-6">
-              <h2 className="text-xl font-semibold tracking-tight">
-                Announcements
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {announcements.map((a) => {
-                  const Icon =
-                    a.type === 'warning'
-                      ? AlertTriangle
-                      : a.type === 'release'
-                      ? Sparkles
-                      : Info;
-                  return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-4 space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+                  Release History
+                </h2>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: theme.colors.text.secondary }}
+                >
+                  Recent updates, songbook additions, and stability
+                  improvements.
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 space-y-4">
+                {[latestRelease, ...previousReleases]
+                  .filter(Boolean)
+                  .slice(0, 4)
+                  .map((rel) => (
                     <div
-                      key={a.id}
-                      className="rounded-xl p-5 space-y-2"
+                      key={rel!.id}
+                      className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                       style={{
                         backgroundColor: theme.colors.background.secondary,
                         border: `1px solid ${theme.colors.border.subtle}`,
+                        borderRadius: theme.radii.inner,
                       }}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Icon
-                            className="h-4 w-4"
-                            style={{ color: theme.colors.accent.primary }}
-                          />
-                          <h3 className="text-sm font-semibold">{a.title}</h3>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-sm font-semibold tabular-nums">
+                            v{rel!.version}
+                          </span>
+                          <span
+                            className="text-xs tabular-nums"
+                            style={{ color: theme.colors.text.muted }}
+                          >
+                            {new Date(rel!.createdAt).toLocaleDateString()}
+                          </span>
                         </div>
-                        <span
-                          className="text-[11px] tabular-nums"
-                          style={{ color: theme.colors.text.muted }}
+                        <p
+                          className="text-sm leading-relaxed"
+                          style={{ color: theme.colors.text.secondary }}
                         >
-                          {new Date(a.createdAt).toLocaleDateString()}
-                        </span>
+                          {rel!.releaseNotes}
+                        </p>
                       </div>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: theme.colors.text.secondary }}
-                      >
-                        {a.message}
-                      </p>
                     </div>
-                  );
-                })}
+                  ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* ── ABOUT SELAH KIGNIT ── */}
+        {/* ── ANNOUNCEMENTS SECTION ── */}
+        {announcements.length > 0 && (
+          <section
+            className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-20"
+            style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
+          >
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-8">
+              Announcements
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {announcements.map((item) => {
+                const Icon =
+                  item.type === 'warning'
+                    ? AlertTriangle
+                    : item.type === 'feature'
+                      ? Sparkles
+                      : Info;
+                return (
+                  <div
+                    key={item.id}
+                    className="p-5 space-y-2"
+                    style={{
+                      backgroundColor: theme.colors.background.secondary,
+                      border: `1px solid ${theme.colors.border.subtle}`,
+                      borderRadius: theme.radii.outer,
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon
+                        className="h-4 w-4 shrink-0"
+                        style={{ color: theme.colors.accent.primary }}
+                      />
+                      <h3 className="text-base font-semibold">{item.title}</h3>
+                    </div>
+                    <p
+                      className="text-sm leading-relaxed"
+                      style={{ color: theme.colors.text.secondary }}
+                    >
+                      {item.message}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ── ABOUT & FAQ SECTION ── */}
         <section
           id="about"
-          className="py-20"
+          className="mx-auto max-w-6xl px-4 sm:px-6 py-16 lg:py-24"
           style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
         >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-4">
-            <p
-              className="text-xs font-semibold uppercase tracking-widest"
-              style={{ color: theme.colors.accent.primary }}
-            >
-              About
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-              Built for Ethiopian Protestant worship music.
-            </h2>
-            <p
-              className="text-base leading-relaxed"
-              style={{ color: theme.colors.text.secondary }}
-            >
-              Selah Kignit is built to make Ethiopian Protestant worship music
-              more organized, accessible, and easier to share. Our goal is to
-              provide musicians, worship teams, and believers with a dedicated
-              space to discover and preserve the songs that accompany their
-              worship.
-            </p>
-          </div>
-        </section>
-
-        {/* ── FAQ SECTION ── */}
-        <section
-          className="py-20"
-          style={{ borderTop: `1px solid ${theme.colors.border.subtle}` }}
-        >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-8">
-            <div className="space-y-2">
-              <p
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: theme.colors.accent.primary }}
-              >
-                FAQ
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-5 space-y-4">
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
                 Frequently Asked Questions
               </h2>
+              <p
+                className="text-sm sm:text-base leading-relaxed"
+                style={{ color: theme.colors.text.secondary }}
+              >
+                Everything you need to know about installing Selah Kignit,
+                offline sync, and Kignit chord transposition.
+              </p>
             </div>
-            <FaqAccordion />
+            <div className="lg:col-span-7">
+              <FaqAccordion />
+            </div>
           </div>
         </section>
       </main>
 
       {/* ── FOOTER ── */}
       <footer
-        className="py-12"
+        className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
         style={{
-          backgroundColor: theme.colors.background.secondary,
           borderTop: `1px solid ${theme.colors.border.subtle}`,
+          color: theme.colors.text.muted,
         }}
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
-          <div className="col-span-2 md:col-span-1 space-y-2">
-            <div className="flex items-center gap-2">
-              <div
-                className="h-7 w-7 rounded-md flex items-center justify-center font-bold text-xs"
-                style={{
-                  backgroundColor: theme.colors.accent.primary,
-                  color: theme.colors.accent.foreground,
-                }}
-              >
-                SK
-              </div>
-              <span className="font-semibold">Selah Kignit</span>
-            </div>
-            <p
-              className="text-xs leading-relaxed"
-              style={{ color: theme.colors.text.muted }}
-            >
-              Ethiopian Protestant worship songbook for Android.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              Navigation
-            </p>
-            <ul
-              className="space-y-1.5 text-xs"
-              style={{ color: theme.colors.text.secondary }}
-            >
-              <li><a href="#home">Home</a></li>
-              <li><a href="#features">Features</a></li>
-              <li><a href="#whats-new">What&apos;s New</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#download">Download</a></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              Support
-            </p>
-            <ul
-              className="space-y-1.5 text-xs"
-              style={{ color: theme.colors.text.secondary }}
-            >
-              <li><a href="#download">Install Guide</a></li>
-              <li><a href="#whats-new">Release Notes</a></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              Admin
-            </p>
-            <ul
-              className="space-y-1.5 text-xs"
-              style={{ color: theme.colors.text.secondary }}
-            >
-              <li><a href="/login">Admin Console</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div
-          className="mx-auto max-w-6xl px-4 sm:px-6 mt-10 pt-6 text-xs flex flex-col sm:flex-row items-center justify-between gap-2"
-          style={{
-            borderTop: `1px solid ${theme.colors.border.subtle}`,
-            color: theme.colors.text.muted,
-          }}
-        >
-          <span>© {new Date().getFullYear()} Selah Kignit. All rights reserved.</span>
-          <span>Built for Android</span>
+        <span>© {new Date().getFullYear()} Selah Kignit. All rights reserved.</span>
+        <div className="flex items-center gap-6">
+          <a href="#features" className="hover:underline">
+            Features
+          </a>
+          <a href="#download" className="hover:underline">
+            Download
+          </a>
+          <a href="#about" className="hover:underline">
+            FAQ
+          </a>
         </div>
       </footer>
     </div>
