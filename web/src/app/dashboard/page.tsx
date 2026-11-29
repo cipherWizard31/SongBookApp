@@ -29,6 +29,7 @@ const SECTION_TITLES: Record<NavSectionId, string> = {
   songs: 'Songs Library',
   users: 'Users',
   updates: 'App Updates',
+  bugs: 'Bug Reports',
   notifications: 'Notifications',
   settings: 'Settings',
   logs: 'Activity Logs',
