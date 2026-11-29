@@ -26,9 +26,11 @@ export const SongEditModal = ({
   const [contentHeight, setContentHeight] = useState(120);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [keyboardMode, setKeyboardMode] = useState(false);
-  const [selection, setSelection] = useState({ start: 0, end: 0 });
 
   const selectionRef = useRef({ start: 0, end: 0 });
+  const contentRef = useRef(content || '');
+  const ignoreSelectionUntilRef = useRef(0);
+  contentRef.current = content || '';
   const mainInputRef = useRef(null);
   const fullInputRef = useRef(null);
   const lastTapRef = useRef(0);
@@ -52,8 +54,19 @@ export const SongEditModal = ({
   };
 
   const handleSelectionChange = (newSelection) => {
+    if (Date.now() < ignoreSelectionUntilRef.current) {
+      return;
+    }
     selectionRef.current = newSelection;
-    setSelection(newSelection);
+  };
+
+  const applySelection = (nextSel) => {
+    ignoreSelectionUntilRef.current = Date.now() + 150;
+    selectionRef.current = nextSel;
+    requestAnimationFrame(() => {
+      const ref = isFullscreen ? fullInputRef : mainInputRef;
+      ref.current?.setNativeProps({ selection: nextSel });
+    });
   };
 
   const toggleKeyboardMode = (isFull = false) => {
@@ -71,45 +84,44 @@ export const SongEditModal = ({
 
   const insertChord = (chordName) => {
     const chordTag = `[${chordName}]`;
-    const curContent = content || '';
+    const curContent = contentRef.current;
     const { start = curContent.length, end = curContent.length } = selectionRef.current || {};
     const safeStart = Math.max(0, Math.min(start, curContent.length));
     const safeEnd = Math.max(0, Math.min(end, curContent.length));
 
     const newContent =
       curContent.slice(0, safeStart) + chordTag + curContent.slice(safeEnd);
+    contentRef.current = newContent;
     setContent(newContent);
 
     const newPos = safeStart + chordTag.length;
-    const nextSel = { start: newPos, end: newPos };
-    selectionRef.current = nextSel;
-    setSelection(nextSel);
+    applySelection({ start: newPos, end: newPos });
   };
 
   const handleInsertSpace = () => {
-    const curContent = content || '';
-    const { start = curContent.length } = selectionRef.current || {};
+    const curContent = contentRef.current;
+    const { start = curContent.length, end = curContent.length } = selectionRef.current || {};
     const safeStart = Math.max(0, Math.min(start, curContent.length));
-    const newContent = curContent.slice(0, safeStart) + ' ' + curContent.slice(safeStart);
+    const safeEnd = Math.max(0, Math.min(end, curContent.length));
+    const newContent = curContent.slice(0, safeStart) + ' ' + curContent.slice(safeEnd);
+    contentRef.current = newContent;
     setContent(newContent);
-    const nextSel = { start: safeStart + 1, end: safeStart + 1 };
-    selectionRef.current = nextSel;
-    setSelection(nextSel);
+    applySelection({ start: safeStart + 1, end: safeStart + 1 });
   };
 
   const handleInsertEnter = () => {
-    const curContent = content || '';
-    const { start = curContent.length } = selectionRef.current || {};
+    const curContent = contentRef.current;
+    const { start = curContent.length, end = curContent.length } = selectionRef.current || {};
     const safeStart = Math.max(0, Math.min(start, curContent.length));
-    const newContent = curContent.slice(0, safeStart) + '\n' + curContent.slice(safeStart);
+    const safeEnd = Math.max(0, Math.min(end, curContent.length));
+    const newContent = curContent.slice(0, safeStart) + '\n' + curContent.slice(safeEnd);
+    contentRef.current = newContent;
     setContent(newContent);
-    const nextSel = { start: safeStart + 1, end: safeStart + 1 };
-    selectionRef.current = nextSel;
-    setSelection(nextSel);
+    applySelection({ start: safeStart + 1, end: safeStart + 1 });
   };
 
   const handleBackspace = () => {
-    const curContent = content || '';
+    const curContent = contentRef.current;
     if (!curContent) return;
     const { start = curContent.length, end = curContent.length } = selectionRef.current || {};
     const safeStart = Math.max(0, Math.min(start, curContent.length));
@@ -118,10 +130,9 @@ export const SongEditModal = ({
     if (safeStart !== safeEnd) {
       // Selected text: delete selection
       const newContent = curContent.slice(0, safeStart) + curContent.slice(safeEnd);
+      contentRef.current = newContent;
       setContent(newContent);
-      const nextSel = { start: safeStart, end: safeStart };
-      selectionRef.current = nextSel;
-      setSelection(nextSel);
+      applySelection({ start: safeStart, end: safeStart });
     } else if (safeStart > 0) {
       // If cursor is right after a chord bracket like [Dm]|, delete the entire chord tag
       const beforeCursor = curContent.slice(0, safeStart);
@@ -130,10 +141,9 @@ export const SongEditModal = ({
 
       const newPos = safeStart - deleteCount;
       const newContent = curContent.slice(0, newPos) + curContent.slice(safeStart);
+      contentRef.current = newContent;
       setContent(newContent);
-      const nextSel = { start: newPos, end: newPos };
-      selectionRef.current = nextSel;
-      setSelection(nextSel);
+      applySelection({ start: newPos, end: newPos });
     }
   };
 
@@ -148,7 +158,7 @@ export const SongEditModal = ({
     setAudioUrl('');
     setIsFullscreen(false);
     setKeyboardMode(false);
-    setSelection({ start: 0, end: 0 });
+    selectionRef.current = { start: 0, end: 0 };
     setModalVisible(false);
   };
 
@@ -380,7 +390,6 @@ export const SongEditModal = ({
                 showSoftInputOnFocus={keyboardMode}
                 cursorColor={theme.tint || '#007AFF'}
                 selectionColor={theme.tint || '#007AFF'}
-                selection={selection}
                 onContentSizeChange={(e) => {
                   if (e.nativeEvent?.contentSize) {
                     setContentHeight(e.nativeEvent.contentSize.height);
@@ -548,7 +557,6 @@ export const SongEditModal = ({
                     showSoftInputOnFocus={keyboardMode}
                     cursorColor={theme.tint || '#007AFF'}
                     selectionColor={theme.tint || '#007AFF'}
-                    selection={selection}
                     value={content}
                     onChangeText={setContent}
                     onSelectionChange={(e) => {
