@@ -26,7 +26,7 @@ import { SongContentViewer } from './SongContentViewer';
 import { migrateSongToInline } from './chordParser';
 import { ExportOptionsModal } from './ExportOptionsModal';
 import { parseEnvelope, validateSetlistPayload } from './shareEnvelope';
-import { saveJsonToFile, shareJsonToApp, readFileTextAsync } from './exportUtils';
+import { saveJsonToFile, shareJsonToApp, readFileTextAsync, formatExportFileName } from './exportUtils';
 
 // Design Accent Tokens
 const AMBER = '#E5A93C';
@@ -243,10 +243,9 @@ export const SetlistsScreen = ({
   const handleSaveSetlistToFile = async () => {
     const target = exportingSetlist || selectedSetlist;
     if (!target) return;
-    const fileName = `${target.title.replace(/[^a-zA-Z0-9]/g, '_')}_Setlist.json`;
     await saveJsonToFile({
       data: getSetlistExportData(target),
-      fileName,
+      fileName: formatExportFileName(target.title),
       dialogTitle: `Save Setlist: ${target.title}`,
       successAlertTitle: 'Setlist Saved',
       successMessage: 'Successfully saved setlist to selected folder:',
@@ -256,10 +255,9 @@ export const SetlistsScreen = ({
   const handleShareSetlistToApp = async () => {
     const target = exportingSetlist || selectedSetlist;
     if (!target) return;
-    const fileName = `${target.title.replace(/[^a-zA-Z0-9]/g, '_')}_Setlist.json`;
     await shareJsonToApp({
       data: getSetlistExportData(target),
-      fileName,
+      fileName: formatExportFileName(target.title),
       dialogTitle: `Share Setlist: ${target.title}`,
     });
   };

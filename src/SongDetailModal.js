@@ -19,7 +19,7 @@ import { CHROMATIC_NOTES } from './constants';
 import { AudioPreviewBanner } from './AudioPreviewBanner';
 import { ExportOptionsModal } from './ExportOptionsModal';
 import { buildEnvelope } from './shareEnvelope';
-import { saveJsonToFile, shareJsonToApp } from './exportUtils';
+import { saveJsonToFile, shareJsonToApp, formatExportFileName } from './exportUtils';
 
 // ─── Design tokens from Stitch system ───────────────────────────────────────
 const AMBER = '#E5A93C';
@@ -105,10 +105,9 @@ export const SongDetailModal = ({
 
   const handleSaveSongToFile = async () => {
     if (!song) return;
-    const fileName = `${(song.title || 'Song').replace(/[^a-zA-Z0-9]/g, '_')}.json`;
     await saveJsonToFile({
       data: getSongExportData(),
-      fileName,
+      fileName: formatExportFileName(song.title || 'song'),
       dialogTitle: `Save Song: ${song.title}`,
       successAlertTitle: 'Song Saved',
       successMessage: 'Successfully saved song to selected folder:',
@@ -117,10 +116,9 @@ export const SongDetailModal = ({
 
   const handleShareSongToApp = async () => {
     if (!song) return;
-    const fileName = `${(song.title || 'Song').replace(/[^a-zA-Z0-9]/g, '_')}.json`;
     await shareJsonToApp({
       data: getSongExportData(),
-      fileName,
+      fileName: formatExportFileName(song.title || 'song'),
       dialogTitle: `Share Song: ${song.title}`,
     });
   };

@@ -270,7 +270,7 @@ export const SongEditModal = ({
             </ScrollView>
 
             {/* Scale chips */}
-            <Text style={[st.label, { color: theme.subText }]}>SCALE (QENET)</Text> // Ensure 'QENET' is intentional
+            <Text style={[st.label, { color: theme.subText }]}>SCALE (QENET)</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}

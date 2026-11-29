@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { buildEnvelope } from './shareEnvelope';
-import { saveJsonToFile, shareJsonToApp } from './exportUtils';
+import { saveJsonToFile, shareJsonToApp, formatExportFileName } from './exportUtils';
 
 export const SongSharePickerModal = ({
   visible,
@@ -70,8 +70,8 @@ export const SongSharePickerModal = ({
     const count = selectedIds.size;
     const fileName =
       count === 1
-        ? `${(songs.find((s) => selectedIds.has(s.id))?.title || 'Song').replace(/[^a-zA-Z0-9]/g, '_')}.json`
-        : `Selah_Songs_Selection_${count}.json`;
+        ? formatExportFileName(songs.find((s) => selectedIds.has(s.id))?.title || 'song')
+        : formatExportFileName(`songs-${count}`);
 
     try {
       await shareJsonToApp({
@@ -93,8 +93,8 @@ export const SongSharePickerModal = ({
     const count = selectedIds.size;
     const fileName =
       count === 1
-        ? `${(songs.find((s) => selectedIds.has(s.id))?.title || 'Song').replace(/[^a-zA-Z0-9]/g, '_')}.json`
-        : `Selah_Songs_Selection_${count}.json`;
+        ? formatExportFileName(songs.find((s) => selectedIds.has(s.id))?.title || 'song')
+        : formatExportFileName(`songs-${count}`);
 
     try {
       await saveJsonToFile({

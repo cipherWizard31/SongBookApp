@@ -13,7 +13,6 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system/legacy';
 import * as DocumentPicker from 'expo-document-picker';
 import { createAudioPlayer } from 'expo-audio';
 
@@ -36,7 +35,7 @@ import {
   validateSetlistPayload,
   validateBackupPayload,
 } from './src/shareEnvelope';
-import { saveJsonToFile, shareJsonToApp, readFileTextAsync } from './src/exportUtils';
+import { saveJsonToFile, shareJsonToApp, readFileTextAsync, formatExportFileName } from './src/exportUtils';
 
 import { Header } from './src/Header';
 import { DashboardScreen } from './src/DashboardScreen';
@@ -255,42 +254,44 @@ export default function App() {
 
   const loadInitialData = async () => {
     try {
-      const storedTheme = await AsyncStorage.getItem(DARK_MODE_KEY);
-      if (storedTheme !== null) {
-        setIsDarkMode(JSON.parse(storedTheme));
-      }
+      const entries = await AsyncStorage.multiGet([
+        DARK_MODE_KEY,
+        CUSTOM_STYLES_KEY,
+        CUSTOM_SCALES_KEY,
+        STORAGE_KEY,
+        SETLISTS_KEY,
+        PROFILE_KEY,
+        ONBOARDING_KEY,
+      ]);
+      const data = Object.fromEntries(entries);
 
-      const storedStyles = await AsyncStorage.getItem(CUSTOM_STYLES_KEY);
-      if (storedStyles) {
-        setStyles(JSON.parse(storedStyles));
-      }
+      if (data[DARK_MODE_KEY] !== null) setIsDarkMode(JSON.parse(data[DARK_MODE_KEY]));
+      if (data[CUSTOM_STYLES_KEY]) setStyles(JSON.parse(data[CUSTOM_STYLES_KEY]));
+      if (data[CUSTOM_SCALES_KEY]) setScales(JSON.parse(data[CUSTOM_SCALES_KEY]));
 
-      const storedScales = await AsyncStorage.getItem(CUSTOM_SCALES_KEY);
-      if (storedScales) {
-        setScales(JSON.parse(storedScales));
-      }
-
-      const storedSongs = await AsyncStorage.getItem(STORAGE_KEY);
-      const localSongs = storedSongs
-        ? JSON.parse(storedSongs).map((s) => ({
+      const localSongs = data[STORAGE_KEY]
+        ? JSON.parse(data[STORAGE_KEY]).map((s) => ({
             ...s,
             content: s.content !== undefined ? s.content : migrateSongToInline(s),
           }))
         : [];
+      setSongs(localSongs);
 
-      // Sync global dictionary from web controller and merge/replace global songs
-      let mergedSongs = localSongs;
-      try {
-        const remoteSongs = await syncGlobalDictionary();
-        if (Array.isArray(remoteSongs)) {
-          // Index existing local global_* songs so we don't wipe out locally added chords on reload
+      if (data[SETLISTS_KEY]) setSetlists(JSON.parse(data[SETLISTS_KEY]));
+      if (data[PROFILE_KEY]) setProfile(JSON.parse(data[PROFILE_KEY]));
+      if (!data[ONBOARDING_KEY]) setShowOnboarding(true);
+
+      // Sync global dictionary in the background so cached songs render immediately
+      syncGlobalDictionary()
+        .then((remoteSongs) => {
+          if (!Array.isArray(remoteSongs)) return;
+
           const localGlobalMap = new Map(
             localSongs
               .filter((s) => String(s.id).startsWith('global_'))
               .map((s) => [s.id, s])
           );
 
-          // Map remote songs to app format keyed with global_ prefix
           const globalSongs = remoteSongs.map((rs) => {
             const globalId = `global_${rs.id}`;
             const existingLocal = localGlobalMap.get(globalId);
@@ -298,11 +299,8 @@ export default function App() {
             if (rs.chords && !remoteContent.includes('[')) {
               remoteContent = `${remoteContent}\n\n${rs.chords}`;
             }
-            // Preserve local content if it has inline chords that the server copy lacks
-            const hasLocalChords = existingLocal?.content?.includes('[');
-            const hasRemoteChords = remoteContent.includes('[');
             const finalContent =
-              hasLocalChords && !hasRemoteChords
+              existingLocal?.content?.includes('[') && !remoteContent.includes('[')
                 ? existingLocal.content
                 : remoteContent;
 
@@ -318,39 +316,21 @@ export default function App() {
               isFavorite: existingLocal?.isFavorite ?? false,
             };
           });
-          // Keep only user-created songs (not global_*), then prepend fresh global songs
-          // This automatically removes any global_* song that was deleted from the server.
+
           const userSongs = localSongs.filter(
             (s) => !String(s.id).startsWith('global_')
           );
-          mergedSongs = [...globalSongs, ...userSongs];
-          // Always persist — covers additions, updates, AND removals
-          const prevGlobalCount = localSongs.filter((s) => String(s.id).startsWith('global_')).length;
-          const nextGlobalCount = globalSongs.length;
-          if (prevGlobalCount !== nextGlobalCount || nextGlobalCount > 0) {
+          const mergedSongs = [...globalSongs, ...userSongs];
+          setSongs(mergedSongs);
+
+          const prevGlobalCount = localGlobalMap.size;
+          if (prevGlobalCount !== globalSongs.length || globalSongs.length > 0) {
             AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(mergedSongs)).catch(() => {});
           }
-        }
-      } catch {
-        // Offline — just use local songs
-      }
-      setSongs(mergedSongs);
-
-      const storedSetlists = await AsyncStorage.getItem(SETLISTS_KEY);
-      if (storedSetlists) {
-        setSetlists(JSON.parse(storedSetlists));
-      }
-
-      const storedProfile = await AsyncStorage.getItem(PROFILE_KEY);
-      if (storedProfile) {
-        setProfile(JSON.parse(storedProfile));
-      }
-
-      // Show onboarding only on first launch
-      const onboardingDone = await AsyncStorage.getItem(ONBOARDING_KEY);
-      if (!onboardingDone) {
-        setShowOnboarding(true);
-      }
+        })
+        .catch(() => {
+          // Offline — keep local songs
+        });
     } catch (e) {
       console.error('Error loading initial data', e);
     }
@@ -580,10 +560,9 @@ export default function App() {
   };
 
   const handleSaveBackupToFile = async () => {
-    const fileName = `selah_kignit_backup_${new Date().toISOString().slice(0, 10)}.json`;
     await saveJsonToFile({
       data: getBackupEnvelopeString(),
-      fileName,
+      fileName: formatExportFileName('backup'),
       dialogTitle: 'Save Backup',
       successAlertTitle: 'Backup Saved',
       successMessage: 'Successfully saved backup to selected folder:',
@@ -591,10 +570,9 @@ export default function App() {
   };
 
   const handleShareBackupToApp = async () => {
-    const fileName = `selah_kignit_backup_${new Date().toISOString().slice(0, 10)}.json`;
     await shareJsonToApp({
       data: getBackupEnvelopeString(),
-      fileName,
+      fileName: formatExportFileName('backup'),
       dialogTitle: 'Share Backup to App',
     });
   };

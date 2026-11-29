@@ -3,6 +3,18 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 
 /**
+ * Formats an export filename as `selah-kignit-<name>.json`.
+ */
+export function formatExportFileName(name) {
+  const safe =
+    (name || 'export')
+      .trim()
+      .replace(/[\\/:*?"<>|\s]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'export';
+  return `selah-kignit-${safe}.json`;
+}
+
+/**
  * Handles exporting a JSON data object either via Android StorageAccessFramework (SAF)
  * or via standard Sharing.shareAsync fallback.
  */
