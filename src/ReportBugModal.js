@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { submitBugReport } from './services/controllerApi';
 
 export const ReportBugModal = ({ visible, onClose, theme }) => {
   const [title, setTitle] = useState('');
@@ -22,7 +23,7 @@ export const ReportBugModal = ({ visible, onClose, theme }) => {
 
   const categories = ['General', 'Playback / Audio', 'Chords / Transpose', 'Import / Export', 'UI / Display'];
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!title.trim()) {
       Alert.alert('Required', 'Please provide a short summary of the bug.');
       return;
@@ -33,17 +34,28 @@ export const ReportBugModal = ({ visible, onClose, theme }) => {
     }
 
     setIsSubmitted(true);
-    setTimeout(() => {
-      setIsSubmitted(false);
+    try {
+      await submitBugReport({
+        title: title.trim(),
+        category,
+        description: description.trim(),
+      });
       setTitle('');
       setDescription('');
       setCategory('General');
       onClose();
       Alert.alert(
-        'Bug Report Recorded',
-        'Thank you for reporting this issue! Your feedback will help improve Selah Kignit.'
+        'Bug Report Sent',
+        'Thank you for reporting this issue! Your feedback has been sent to the dashboard.'
       );
-    }, 600);
+    } catch (err) {
+      Alert.alert(
+        'Failed to Send',
+        err?.message || 'Could not send bug report. Please check your connection.'
+      );
+    } finally {
+      setIsSubmitted(false);
+    }
   };
 
   const handleClose = () => {

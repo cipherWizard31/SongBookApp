@@ -46,14 +46,14 @@ export const SettingsScreen = ({
   };
 
   // Stats
-  const totalSongs    = songs.length;
+  const totalSongs = songs.length;
   const totalSetlists = setlists.length;
-  const audioLinks    = songs.filter((s) => s.audioUrl || s.audioUri).length;
+  const audioLinks = songs.filter((s) => s.audioUrl || s.audioUri).length;
   const uniqueArtists = new Set(songs.map((s) => s.author?.trim()).filter(Boolean)).size;
-  const totalLines    = songs.reduce((n, s) => n + (s.content ? s.content.split('\n').length : 0), 0);
+  const totalLines = songs.reduce((n, s) => n + (s.content ? s.content.split('\n').length : 0), 0);
 
-  const importedSongs     = songs.filter((s) => s.isImported || s.title?.includes('(Imported)')).length;
-  const importedSetlists  = setlists.filter((s) => s.isImported || s.title?.includes('(Imported)')).length;
+  const importedSongs = songs.filter((s) => s.isImported || s.title?.includes('(Imported)')).length;
+  const importedSetlists = setlists.filter((s) => s.isImported || s.title?.includes('(Imported)')).length;
 
   const styleMap = {};
   songs.forEach((s) => { const k = s.style || 'Unspecified'; styleMap[k] = (styleMap[k] || 0) + 1; });
@@ -216,10 +216,10 @@ export const SettingsScreen = ({
       {/* ─── Section: About App ─── */}
       <Text style={[st.sectionLabel, { color: theme.subText, marginTop: 16 }]}>ABOUT APP</Text>
       <View style={[st.group, { backgroundColor: theme.cardBg, borderColor: theme.border, padding: 16, alignItems: 'center' }]}>
-        <Text style={[st.appTitle, { color: theme.text }]}>Selah Kignit (ሰላህ ቅኝት)</Text>
+        <Text style={[st.appTitle, { color: theme.text }]}>Selah Kignit</Text>
         <Text style={[st.appSub, { color: theme.subText, marginTop: 2 }]}>Version 1.0.0 • Sacred Worship Companion</Text>
         <Text style={[st.appDesc, { color: theme.subText, marginTop: 6, textAlign: 'center' }]}>
-          Built for sanctuary directors & worship musicians to organize Ethiopian pentatonic chords, lyrics, and setlists.
+          Built for sanctuary directors & worship musicians to organize worship songs, lyrics, and setlists.
         </Text>
       </View>
 

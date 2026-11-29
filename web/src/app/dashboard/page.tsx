@@ -9,6 +9,7 @@ import { OverviewView } from '@/components/dashboard/OverviewView';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { DeviceUserRow, UsersTable } from '@/components/dashboard/UsersTable';
 import { UpdatesPanel } from '@/components/dashboard/UpdatesPanel';
+import { BugReportsPanel } from '@/components/dashboard/BugReportsPanel';
 import { AnnouncementsPanel } from '@/components/dashboard/AnnouncementsPanel';
 import { SongDictionaryPanel } from '@/components/dashboard/SongDictionaryPanel';
 import { SettingsView } from '@/components/dashboard/SettingsView';
@@ -186,6 +187,8 @@ export default function DashboardPage() {
           )}
 
           {activeSection === 'updates' && <UpdatesPanel />}
+
+          {activeSection === 'bugs' && <BugReportsPanel />}
 
           {activeSection === 'notifications' && <AnnouncementsPanel />}
 

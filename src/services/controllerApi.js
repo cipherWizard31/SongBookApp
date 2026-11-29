@@ -94,6 +94,34 @@ export async function fetchRemoteConfig() {
   return apiFetch('/api/mobile/config');
 }
 
+export async function submitBugReport({ title, category, description }) {
+  const installId = await getOrCreateInstallId();
+  let userName;
+  try {
+    const profileRaw = await AsyncStorage.getItem('@songbook_profile');
+    if (profileRaw) {
+      const profile = JSON.parse(profileRaw);
+      if (profile?.name && typeof profile.name === 'string') {
+        userName = profile.name.trim();
+      }
+    }
+  } catch {
+    // Ignore profile read errors
+  }
+  return apiFetch('/api/mobile/bug-reports', {
+    method: 'POST',
+    body: JSON.stringify({
+      installId,
+      userName,
+      platform: Platform.OS,
+      appVersion: getAppVersion(),
+      title,
+      category,
+      description,
+    }),
+  });
+}
+
 export async function syncGlobalDictionary() {
   const cachedVersionStr = await AsyncStorage.getItem(DICT_VERSION_KEY);
   const cached = await AsyncStorage.getItem(DICT_SONGS_KEY);

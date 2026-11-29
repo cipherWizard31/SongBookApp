@@ -81,3 +81,19 @@ model DictionaryVersion {
   @@map("dictionary_versions")
 }
 
+model BugReport {
+  id          String   @id @default(cuid())
+  installId   String?
+  userName    String?
+  platform    String?
+  appVersion  String?
+  title       String
+  category    String   @default("General")
+  description String
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@map("bug_reports")
+}
+

@@ -37,6 +37,7 @@ export const ProfileScreen = ({
   onSelectSong,
   onToggleFavorite,
   onNavigateToScreen,
+  onSubViewChange,
   onClearImportedSongs,
   onClearImportedSetlists,
   onClearAllImportedData,
@@ -48,6 +49,11 @@ export const ProfileScreen = ({
 }) => {
   // activeSubView: null (shows Profile Hub) | 'favourites' | 'albums' | 'artists' | 'settings'
   const [activeSubView, setActiveSubView] = useState(null);
+
+  useEffect(() => {
+    onSubViewChange?.(activeSubView);
+    return () => onSubViewChange?.(null);
+  }, [activeSubView]);
   const [reportBugVisible, setReportBugVisible] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState(null);
@@ -110,7 +116,7 @@ export const ProfileScreen = ({
     return (
       <View style={[st.container, { backgroundColor: theme.bg }]}>
         {/* Subview Navigation Header */}
-        <View style={[st.subviewHeader, { backgroundColor: theme.cardBg, borderBottomColor: theme.divider }]}>
+        <View style={[st.subviewHeader, { backgroundColor: theme.headerBg, borderBottomColor: theme.border }]}>
           <TouchableOpacity
             style={st.subviewBackBtn}
             onPress={() => setActiveSubView(null)}

@@ -5,6 +5,7 @@ import {
   Music,
   Users,
   Download,
+  Bug,
   Bell,
   Settings,
   Activity,
@@ -19,6 +20,7 @@ export type NavSectionId =
   | 'songs'
   | 'users'
   | 'updates'
+  | 'bugs'
   | 'notifications'
   | 'settings'
   | 'logs';
@@ -42,6 +44,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Management',
     items: [
       { id: 'updates', label: 'App Updates', icon: Download },
+      { id: 'bugs', label: 'Bug Reports', icon: Bug },
       { id: 'notifications', label: 'Notifications', icon: Bell },
     ],
   },

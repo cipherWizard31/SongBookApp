@@ -119,6 +119,7 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const [currentScreen, setCurrentScreen] = useState('dashboard');
+  const [hideMainHeader, setHideMainHeader] = useState(false);
   const [performanceSetlistId, setPerformanceSetlistId] = useState(null);
   const [initialSetlistId, setInitialSetlistId] = useState(null);
 
@@ -1012,6 +1013,7 @@ export default function App() {
             handleImportSongs={handleImportSongs}
             isDarkMode={isDarkMode}
             setIsDarkMode={setIsDarkMode}
+            onSubViewChange={(subView) => setHideMainHeader(Boolean(subView))}
             theme={theme}
           />
         );
@@ -1031,11 +1033,13 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style={isDarkMode ? 'light' : 'dark'} />
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }} edges={['top', 'bottom', 'left', 'right']}>
-        <Header
-          theme={theme}
-          onOpenShare={() => setSongSharePickerVisible(true)}
-          onImportFile={handleImportFile}
-        />
+        {!(currentScreen === 'profile' && hideMainHeader) && (
+          <Header
+            theme={theme}
+            onOpenShare={() => setSongSharePickerVisible(true)}
+            onImportFile={handleImportFile}
+          />
+        )}
 
         {/* Screen Content */}
         <View style={{ flex: 1 }} {...mainPanResponder.panHandlers}>
